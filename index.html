@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FASTLAUNCHER — лаунчер для Minecraft 1.21.4</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14151d;--panel:#1d1f2b;--line:#2e3142;--text:#eef0fa;--muted:#a4a8c0;--blue:#4c7dff;--violet:#9a5cff}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.65 Manrope,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 22px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
+.logo{font:800 17px Unbounded,sans-serif}
+nav a{color:var(--muted);text-decoration:none;margin-left:22px}
+h1{font:800 clamp(30px,6vw,62px)/1.12 Unbounded,sans-serif;margin:48px 0 18px;max-width:15em}
+h2{font:600 clamp(22px,3.5vw,32px) Unbounded,sans-serif;margin:90px 0 24px}
+p{color:var(--muted);max-width:60ch}
+.btn{display:inline-block;margin:28px 0 8px;padding:17px 32px;border-radius:12px;background:linear-gradient(100deg,var(--blue),var(--violet));color:#fff;font-weight:800;text-decoration:none;box-shadow:0 10px 36px #6a5cff55;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+small{display:block;color:var(--muted)}
+.game{position:relative;height:430px;margin-top:48px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#5d8fe8,#b9d2ff);transition:background .6s}
+.game.night{background:linear-gradient(#0b0a2a,#4a2a80)}
+.sun{position:absolute;width:64px;height:64px;right:14%;top:50px;background:#fff1ad;box-shadow:0 0 40px #fff1ad}
+.night .sun{background:#e4e6ff;box-shadow:0 0 30px #b9b0ff}
+.hill{position:absolute;inset:auto 0 0;height:48%;background:#3d7a4b;clip-path:polygon(0 40%,12% 40%,12% 20%,28% 20%,28% 45%,45% 45%,45% 65%,66% 65%,66% 30%,80% 30%,80% 10%,100% 10%,100% 100%,0 100%)}
+.fog{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#d9d4ffdd);opacity:0;transition:opacity .5s}
+.fog.on{opacity:1}
+.menu{position:absolute;left:50%;top:50%;width:min(330px,90%);padding:20px;border-radius:16px;background:#171822ee;border:1px solid var(--line);transform:translate(-50%,-50%);transition:opacity .25s,transform .25s,visibility .25s}
+.menu.closed{opacity:0;visibility:hidden;transform:translate(-50%,-44%) scale(.96)}
+.menu b{font:600 14px Unbounded,sans-serif}
+.menu label{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.menu input{appearance:none;width:42px;height:23px;border-radius:20px;background:#3a3d52;position:relative;cursor:pointer;transition:.2s}
+.menu input::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.menu input:checked{background:var(--violet)}
+.menu input:checked::after{left:22px}
+.toggle{position:absolute;left:14px;bottom:14px;background:#171822;color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 14px;font:600 14px Manrope,sans-serif;cursor:pointer}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:34px}
+.features div{border-top:2px solid var(--blue);padding-top:16px}
+.features h3{font-size:18px;margin-bottom:6px}
+ol{color:var(--muted);padding-left:20px}
+li{margin-bottom:8px}
+footer{margin-top:90px;padding:26px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:600px){nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="logo">FASTLAUNCHER</div>
+  <nav><a href="#features">Возможности</a><a href="#install">Установка</a></nav>
+</header>
+
+<main class="wrap">
+  <h1>Твой Minecraft 1.21.4 в своём стиле</h1>
+  <p>Лаунчер и клиентский мод на Fabric: настраивай небо, туман, частицы и интерфейс прямо во время игры.</p>
+  <a class="btn download" href="FASTLAUNCHER-Setup.exe" download>Скачать для Windows</a>
+  <small>Для игры нужна лицензия Minecraft Java Edition</small>
+
+  <div class="game" id="game">
+    <div class="sun"></div><div class="hill"></div><div class="fog" id="fog"></div>
+    <div class="menu" id="menu">
+      <b>FASTVISUALS</b>
+      <label>Фиолетовая ночь <input type="checkbox" id="night"></label>
+      <label>Мягкий туман <input type="checkbox" id="fogOn"></label>
+      <small>Это демо меню. В игре оно открывается правым Shift.</small>
+    </div>
+    <button class="toggle" id="toggle">Открыть или закрыть меню (правый Shift)</button>
+  </div>
+
+  <h2 id="features">Возможности</h2>
+  <div class="features">
+    <div><h3>Меню в игре</h3><p>Правый Shift открывает настройки, игра при этом не останавливается.</p></div>
+    <div><h3>Профили и пресеты</h3><p>Сохраняй свои настройки, импортируй их и переключайся между пресетами FASTVISUALS.</p></div>
+    <div><h3>Вход через Microsoft</h3><p>Только официальное окно авторизации.</p></div>
+  </div>
+
+  <h2 id="install">Установка</h2>
+  <ol>
+    <li>Скачай установщик и запусти его.</li>
+    <li>Войди в аккаунт Microsoft.</li>
+    <li>Нажми «Играть».</li>
+  </ol>
+  <a class="btn download" href="FASTLAUNCHER-Setup.exe" download>Скачать для Windows</a>
+</main>
+
+<footer><div class="wrap">FASTLAUNCHER не является официальным продуктом Minecraft и не связан с Mojang или Microsoft.</div></footer>
+
+<script>
+// Ссылка на установщик: имя файла рядом с сайтом или полный адрес (например, из GitHub Releases)
+const DOWNLOAD_URL = "FASTLAUNCHER-Setup.exe";
+document.querySelectorAll(".download").forEach(a => a.href = DOWNLOAD_URL);
+
+const $ = id => document.getElementById(id);
+const toggleMenu = () => $("menu").classList.toggle("closed");
+$("toggle").onclick = toggleMenu;
+addEventListener("keydown", e => { if (e.code === "ShiftRight" && !e.repeat) toggleMenu(); });
+$("night").onchange = e => $("game").classList.toggle("night", e.target.checked);
+$("fogOn").onchange = e => $("fog").classList.toggle("on", e.target.checked);
+</script>
+</body>
+</html>
